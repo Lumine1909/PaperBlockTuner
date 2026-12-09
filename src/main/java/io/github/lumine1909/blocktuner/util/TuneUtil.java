@@ -4,10 +4,15 @@ import io.github.lumine1909.blocktuner.data.PlayerData;
 import io.github.lumine1909.blocktuner.object.Instrument;
 import io.github.lumine1909.blocktuner.object.Note;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.protocol.game.ClientboundBlockEventPacket;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.component.SwingAnimation;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.NoteBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
@@ -59,11 +64,17 @@ public class TuneUtil {
 
     public static void play(ServerPlayer player, ServerLevel world, BlockPos pos) {
         if (world.getBlockState(pos.above()).isAir() || (world.getBlockState(pos).getValue(NoteBlock.INSTRUMENT)).worksAboveNoteBlock()) {
-            NoteBlock block = (NoteBlock) world.getBlockState(pos).getBlock();
-            world.blockEvent(pos, block, 0, 0);
+            BlockState blockState = world.getBlockState(pos);
+            doBlockEvent(MinecraftServer.getServer(), world, pos, blockState);
             world.gameEvent(player, GameEvent.NOTE_BLOCK_PLAY, pos);
         }
-        player.swing(InteractionHand.MAIN_HAND);
+        player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+    }
+
+    private static void doBlockEvent(MinecraftServer server, Level world, BlockPos pos, BlockState state) {
+        if (state.triggerEvent(world, pos, 0, 0)) {
+            server.getPlayerList().broadcast(null, pos.getX(), pos.getY(), pos.getZ(), 64.0, world.dimension(), new ClientboundBlockEventPacket(pos, Blocks.NOTE_BLOCK, 0, 0));
+        }
     }
 
     private static NoteBlockInstrument getInstrumentFor(LevelReader level, BlockPos pos) {

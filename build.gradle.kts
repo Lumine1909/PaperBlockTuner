@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "io.github.lumine1909"
-version = "1.7.1"
+version = "1.8.0"
 description = "Minecraft Note Block Tuning Plugin"
 
 repositories {
@@ -17,9 +17,9 @@ repositories {
 }
 
 dependencies {
-    paperweight.paperDevBundle("26.2.build.+")
+    paperweight.paperDevBundle("26.4.build.+")
     implementation("io.github.lumine1909:messageutil:1.1.1")
-    implementation("io.github.lumine1909:reflexion:0.5.2")
+    implementation("io.github.lumine1909:reflexion:0.7.1")
     implementation(files("libs/Proxying-1.0.1.jar"))
     compileOnly("com.intellectualsites.plotsquared:plotsquared-core:7.5.11")
     compileOnly("com.fastasyncworldedit:FastAsyncWorldEdit-Core:2.15.3")
@@ -35,7 +35,7 @@ tasks {
         dependsOn(shadowJar)
     }
     shadowJar {
-        archiveFileName.set("PaperBlockTuner-${version}+MC-26.2.jar")
+        archiveFileName.set("PaperBlockTuner-${version}+MC-26.4.jar")
         minimize()
     }
     withType<JavaCompile> {
@@ -47,7 +47,7 @@ tasks {
             "name" to project.name,
             "version" to project.version,
             "description" to project.description,
-            "apiVersion" to "26.2"
+            "apiVersion" to "26.4"
         )
         inputs.properties(props)
         filesMatching("plugin.yml") {
